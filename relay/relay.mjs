@@ -78,6 +78,19 @@ function toStreamlinkArgs(request, logPath, overlayPath) {
   throw new Error('bad kind')
 }
 
+function pidPathOf(logPath) {
+  return logPath.replace(/\.log$/, '.pid')
+}
+
+function isSessionRunning(logPath) {
+  if (!existsSync(pidPathOf(logPath))) return false
+  try {
+    return process.kill(Number(readFileSync(pidPathOf(logPath), 'utf8')), 0)
+  } catch {
+    return false
+  }
+}
+
 function prepareLogPath() {
   mkdirSync(logDir, { recursive: true })
   // Logs may hold access tokens. No effect on Windows, where the folder is already private.
@@ -87,7 +100,7 @@ function prepareLogPath() {
     try {
       if (Date.now() - statSync(path).mtimeMs > LOG_RETENTION_MS) rmSync(path, { force: true })
       // The overlay helper normally does it, unless the computer was shut down during a stream.
-      else if (name.endsWith('.log')) hideSecretsOfFile(path)
+      else if (name.endsWith('.log') && !isSessionRunning(path)) hideSecretsOfFile(path)
     } catch {
       // In use, or just deleted by another launch: never a reason not to launch.
     }
@@ -135,7 +148,10 @@ async function startStreamlink(session) {
   let hasExited = false
   child.once('error', (error) => { spawnError = error })
   child.once('exit', () => { hasExited = true })
-  if (child.pid !== undefined) startOverlay(session, child.pid)
+  if (child.pid !== undefined) {
+    writeFileSync(pidPathOf(session.logPath), String(child.pid))
+    startOverlay(session, child.pid)
+  }
 
   const deadline = Date.now() + STARTUP_TIMEOUT_MS
   let hasAnnouncedAd = false

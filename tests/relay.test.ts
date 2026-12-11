@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -75,6 +75,14 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
     return path && readFileSync(path, 'utf8')
   }
 
+  function writeSecretLog(session: string, streamlinkId: number): string {
+    const path = join(dir, 'logs', `${session}.log`)
+    mkdirSync(join(dir, 'logs'), { recursive: true })
+    writeFileSync(path, 'Unable to open URL: https://example.com/?token=secret (é)\n')
+    writeFileSync(join(dir, 'logs', `${session}.pid`), String(streamlinkId))
+    return path
+  }
+
   beforeAll(() => {
     // The space checks that paths get quoted.
     dir = mkdtempSync(join(tmpdir(), 'streamlink launcher '))
@@ -92,6 +100,7 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
   it('opens a live channel', async () => {
     expect(await send({ kind: 'live', channel: 'mynthos', streams: '720p60,720p,best', language: 'en' })).toEqual({ ok: true })
     const args = streamlinkArgs()
+    expect(readFileSync(args[3].replace(/\.log$/, '.pid'), 'utf8')).toMatch(/^\d+$/)
     expect(args.slice(0, 3)).toEqual(['--loglevel', 'info', '--logfile'])
     expect(args[4]).toMatch(/^--player-args=--sub-source=marq --marq-position=8 --marq-file="[^\\"]+\.txt"$/)
     expect(args.slice(5)).toEqual(['https://www.twitch.tv/mynthos', '720p60,720p,best'])
@@ -154,11 +163,15 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
   })
 
   it('hides the secrets of a log left by an interrupted session', async () => {
-    const path = join(dir, 'logs', 'interrupted.log')
-    mkdirSync(join(dir, 'logs'), { recursive: true })
-    writeFileSync(path, 'Unable to open URL: https://example.com/?token=secret (é)\n')
+    const path = writeSecretLog('interrupted', spawnSync(process.execPath, ['--version']).pid)
     await send({ kind: 'live', channel: 'offline', streams: 'best', language: 'en' })
     expect(readFileSync(path, 'utf8')).toBe('Unable to open URL: [hidden] (é)\n')
+  })
+
+  it('leaves the log of a running session alone', async () => {
+    const path = writeSecretLog('running', process.pid)
+    await send({ kind: 'live', channel: 'offline', streams: 'best', language: 'en' })
+    expect(readFileSync(path, 'utf8')).toContain('secret')
   })
 
   it('launches even when an expired log cannot be deleted', async () => {

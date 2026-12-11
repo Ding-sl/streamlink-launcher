@@ -90,6 +90,17 @@ function Get-StreamlinkArgs($Request, [string]$LogPath, [string]$OverlayPath) {
     return $arguments + @("https://www.twitch.tv/videos/$($Request.videoId)", $Request.streams)
 }
 
+function Get-PidPath([string]$LogPath) {
+    return [IO.Path]::ChangeExtension($LogPath, '.pid')
+}
+
+function Test-SessionRunning([string]$LogPath) {
+    $pidPath = Get-PidPath $LogPath
+    if (-not (Test-Path -LiteralPath $pidPath)) { return $false }
+    $streamlinkId = [int][IO.File]::ReadAllText($pidPath)
+    return [bool](Get-Process -Id $streamlinkId -ErrorAction SilentlyContinue)
+}
+
 function New-LogPath {
     $null = New-Item -ItemType Directory -Force -Path $logDir
     $expiry = (Get-Date).AddHours(-$LogRetentionHours)
@@ -97,7 +108,9 @@ function New-LogPath {
         try {
             if ($file.LastWriteTime -lt $expiry) { Remove-Item -LiteralPath $file.FullName -Force }
             # The overlay helper normally does it, unless the computer was shut down during a stream.
-            elseif ($file.Extension -eq '.log') { Hide-FileSecrets $file.FullName }
+            elseif ($file.Extension -eq '.log' -and -not (Test-SessionRunning $file.FullName)) {
+                Hide-FileSecrets $file.FullName
+            }
         } catch {
             # In use, or just deleted by another launch: never a reason not to launch.
         }
@@ -162,6 +175,7 @@ function Start-Streamlink([hashtable]$Session) {
     } catch {
         return New-Failure 'streamlink_not_found' $_.Exception.Message
     }
+    [IO.File]::WriteAllText((Get-PidPath $Session.logPath), $process.Id)
     Start-Overlay $Session $process.Id
 
     $deadline = (Get-Date).AddSeconds($StartupTimeoutSeconds)

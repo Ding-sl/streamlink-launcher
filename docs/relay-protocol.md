@@ -50,5 +50,5 @@ The installer sets up a folder holding the relay and:
   with each stream. Once Streamlink has stopped, it hides the secrets of its log;
 - `overlay-texts.json`: the texts shown in VLC;
 - `log-secrets.json`: what to hide in logs and error details;
-- `logs/`: for each launch, a Streamlink log and the `.txt` file that VLC shows, deleted by
-  a later launch after 24 hours.
+- `logs/`: for each launch, a Streamlink log, its process ID, and the `.txt` file that VLC
+  shows, deleted by a later launch after 24 hours.
