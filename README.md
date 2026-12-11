@@ -52,7 +52,8 @@ powershell -ExecutionPolicy Bypass -File .\relay\install.ps1
 
 Add `-Relay Node` to use the Node version instead.
 
-On Linux and macOS (**untested**, reports welcome):
+On Linux and macOS (**untested**,
+[reports welcome](https://github.com/Ding-sl/streamlink-launcher/issues/new/choose)):
 
 ```bash
 node relay/install-unix.mjs
@@ -65,6 +66,11 @@ If Streamlink is not a plain command, pass it whole, for example
 
 Remove the extension from the browser, then run the installer again with `-Remove`
 (Windows) or `--remove` (Linux and macOS).
+
+## Contributing
+
+Bug reports, tests on Linux and macOS, translations and pull requests are welcome: see
+[CONTRIBUTING.md](CONTRIBUTING.md). For a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Documentation
 

@@ -1,0 +1,25 @@
+name: Question
+description: Ask for help with Streamlink Launcher
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: In English or in French.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I read the README
+          required: true
+        - label: My question is about this extension, not about Streamlink or VLC themselves
+          required: true
