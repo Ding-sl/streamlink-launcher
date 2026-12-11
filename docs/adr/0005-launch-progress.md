@@ -20,7 +20,8 @@ Streamlink also logs its options, including the headers that carry a Twitch toke
   the player, or after the end of a pre-roll ad.
 - The extension opens a native messaging port. The relay may send `{ "event": "ad" }`
   before its response: the extension then shows a notification and releases the tab.
-- Stream URLs, which hold access tokens, are removed from error details.
+- Stream URLs, which hold access tokens, are hidden in error details, and in the log once
+  Streamlink has stopped. `relay/log-secrets.json` says what to hide.
 
 ## Alternatives considered
 

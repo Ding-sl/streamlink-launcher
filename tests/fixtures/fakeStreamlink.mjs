@@ -35,6 +35,9 @@ log('[plugins.twitch][info] Will skip ad segments')
 await sleep(OPENING_MS)
 
 if (scenario === 'nodata') {
+  log("[cli][error] Try 1/1: Could not open stream <HLSStream ['hls', 'https://example.com/?token=secret']> (No data)")
+  log('[stream.hls][warning] Failed to reload playlist: Unable to open URL: https://example.com/secret.m3u8 (403)')
+  log('[stream.hls][warning] Max retries exceeded with url: /hls.m3u8?token=secret (timeout)')
   fail("Could not open stream <HLSStream ['hls', 'https://example.com/?token=secret']>, tried 1 times, exiting")
 }
 if (scenario.startsWith('preroll')) {

@@ -82,17 +82,25 @@ function prepareLogPath() {
   mkdirSync(logDir, { recursive: true })
   for (const name of readdirSync(logDir)) {
     const path = join(logDir, name)
-    if (Date.now() - statSync(path).mtimeMs > LOG_RETENTION_MS) rmSync(path, { force: true })
+    try {
+      if (Date.now() - statSync(path).mtimeMs > LOG_RETENTION_MS) rmSync(path, { force: true })
+    } catch {
+      // In use, or just deleted by another launch: never a reason not to launch.
+    }
   }
   return join(logDir, `${randomUUID()}.log`)
+}
+
+/** Hides stream URLs, which hold access tokens. */
+function hideSecrets(text) {
+  const { pattern, replacement } = JSON.parse(readFileSync(join(relayDir, 'log-secrets.json'), 'utf8'))
+  return text.replace(new RegExp(pattern, 'g'), replacement)
 }
 
 function failureFromLog(log) {
   const errorLine = log.split(/\r?\n/).findLast((line) => line.startsWith('error: ')) ?? ''
   const code = errorLine.includes('No playable streams found') ? 'stream_unavailable' : 'streamlink_failed'
-  // Streamlink writes streams as <HLSStream [...]>, whose URLs hold access tokens.
-  const detail = errorLine.slice('error: '.length).replace(/ <\w+ \[.*\]>/, '')
-  return new RelayError(code, detail)
+  return new RelayError(code, hideSecrets(errorLine.slice('error: '.length)))
 }
 
 function isWaitingForAd(log) {

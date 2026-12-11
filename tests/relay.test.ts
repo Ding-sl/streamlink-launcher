@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -78,7 +78,7 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
   beforeAll(() => {
     // The space checks that paths get quoted.
     dir = mkdtempSync(join(tmpdir(), 'streamlink launcher '))
-    for (const file of [script, overlay, 'overlay-texts.json']) copyFileSync(join('relay', file), join(dir, file))
+    for (const file of [script, overlay, 'overlay-texts.json', 'log-secrets.json']) copyFileSync(join('relay', file), join(dir, file))
   })
 
   beforeEach(() => {
@@ -141,8 +141,23 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
 
   it('reports a failure that follows the announcement of the player, without its URL', async () => {
     expect(await send({ kind: 'live', channel: 'nodata', streams: 'best', language: 'en' })).toEqual({
-      ok: false, code: 'streamlink_failed', detail: 'Could not open stream, tried 1 times, exiting',
+      ok: false, code: 'streamlink_failed', detail: 'Could not open stream [hidden], tried 1 times, exiting',
     })
+  })
+
+  it('hides the secrets of the log once Streamlink has stopped', async () => {
+    await send({ kind: 'live', channel: 'nodata', streams: 'best', language: 'en' })
+    const log = () => readFileSync(streamlinkArgs()[3], 'utf8')
+    await expect.poll(log, { timeout: 10_000 }).not.toContain('secret')
+    expect(log().match(/\[hidden\]/g)).toHaveLength(4)
+    expect(log()).toContain('Could not open stream [hidden] (No data)')
+  })
+
+  it('launches even when an expired log cannot be deleted', async () => {
+    const path = join(dir, 'logs', 'not-deletable')
+    mkdirSync(path, { recursive: true })
+    utimesSync(path, 0, 0)
+    expect(await send({ kind: 'live', channel: 'mynthos', streams: 'best', language: 'en' })).toEqual({ ok: true })
   })
 
   it('reports a missing Streamlink', async () => {

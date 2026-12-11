@@ -47,7 +47,8 @@ The installer sets up a folder holding the relay and:
 
 - `config.json`: `{ "command": ["…"] }`, the Streamlink command and its leading arguments;
 - `overlay.ps1` or `overlay.mjs`: the helper that tells VLC what to show during ads, started
-  with each stream;
-- `overlay-texts.json`: its texts;
+  with each stream. Once Streamlink has stopped, it hides the secrets of its log;
+- `overlay-texts.json`: the texts shown in VLC;
+- `log-secrets.json`: what to hide in logs and error details;
 - `logs/`: for each launch, a Streamlink log and the `.txt` file that VLC shows, deleted by
   a later launch after 24 hours.

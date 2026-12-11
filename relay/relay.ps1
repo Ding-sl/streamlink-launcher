@@ -104,12 +104,18 @@ function Read-Log([string]$Path) {
     finally { $stream.Dispose() }
 }
 
+# Hides stream URLs, which hold access tokens.
+function Hide-Secrets([string]$Text) {
+    $secretsPath = Join-Path $PSScriptRoot 'log-secrets.json'
+    $secrets = Get-Content -Raw -Encoding UTF8 -LiteralPath $secretsPath | ConvertFrom-Json
+    return $Text -creplace $secrets.pattern, $secrets.replacement
+}
+
 function Get-FailureFromLog([string]$Log) {
     $errorLine = @($Log -split '\r?\n' | Where-Object { $_.StartsWith('error: ') }) | Select-Object -Last 1
     $detail = if ($errorLine) { $errorLine.Substring('error: '.Length) } else { '' }
     $code = if ($detail.Contains('No playable streams found')) { 'stream_unavailable' } else { 'streamlink_failed' }
-    # Streamlink writes streams as <HLSStream [...]>, whose URLs hold access tokens.
-    return New-Failure $code ($detail -replace ' <\w+ \[.*\]>', '')
+    return New-Failure $code (Hide-Secrets $detail)
 }
 
 function Test-WaitingForAd([string]$Log) {

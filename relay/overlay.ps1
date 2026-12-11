@@ -1,4 +1,6 @@
-# Tells VLC what to show during ads, PowerShell version. Must behave exactly like overlay.mjs.
+# Tells VLC what to show during ads, then hides the secrets of the Streamlink log.
+# PowerShell version: must behave exactly like overlay.mjs.
+#
 # Keep this file ASCII: Windows PowerShell 5.1 misreads UTF-8 without a BOM.
 param(
     [Parameter(Mandatory)][string]$LogPath,
@@ -39,3 +41,11 @@ while ($streamlink -and -not $streamlink.HasExited) {
     }
     Start-Sleep -Milliseconds $PollIntervalMs
 }
+
+# Leaves the relay enough time to read the log of a failed launch.
+Start-Sleep -Milliseconds $PollIntervalMs
+$log = [string](Get-Content -Raw -Encoding UTF8 -LiteralPath $LogPath)
+$secretsPath = Join-Path $PSScriptRoot 'log-secrets.json'
+$secrets = Get-Content -Raw -Encoding UTF8 -LiteralPath $secretsPath | ConvertFrom-Json
+$safeLog = $log -creplace $secrets.pattern, $secrets.replacement
+if ($safeLog -cne $log) { [IO.File]::WriteAllText($LogPath, $safeLog) }

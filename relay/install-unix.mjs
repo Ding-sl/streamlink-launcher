@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const BROWSER_DIRS = {
@@ -16,7 +16,7 @@ const BROWSER_DIRS = {
 
 const sourceDir = dirname(fileURLToPath(import.meta.url))
 const installDir = join(homedir(), '.local', 'share', 'streamlink-launcher')
-const RELAY_FILES = ['relay.mjs', 'overlay.mjs', 'overlay-texts.json']
+const RELAY_FILES = ['relay.mjs', 'overlay.mjs', 'overlay-texts.json', 'log-secrets.json']
 const { hostName, extensionId } = JSON.parse(readFileSync(join(sourceDir, 'identity.json'), 'utf8'))
 const [firstArg] = process.argv.slice(2)
 
@@ -66,12 +66,13 @@ function install() {
 
 // Accepts a whole command, for installs such as: flatpak run …
 function findStreamlink() {
-  const explicit = process.argv.slice(2)
-  if (explicit.length > 0) return explicit
+  const [name = 'streamlink', ...args] = process.argv.slice(2)
   try {
-    return [execFileSync('/bin/sh', ['-c', 'command -v streamlink'], { encoding: 'utf8' }).trim()]
+    const path = execFileSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', name], { encoding: 'utf8' }).trim()
+    // Absolute: browsers have another working directory and a minimal PATH.
+    return [resolve(path), ...args]
   } catch {
-    return fail('Streamlink not found. Install it, or pass its command as arguments.')
+    return fail(`${name} not found. Install Streamlink, or pass its command as arguments.`)
   }
 }
 

@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Browser extension that opens the current Twitch stream in Streamlink.",
   "engines": {
-    "node": ">=20"
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",

@@ -75,7 +75,7 @@ if ($Relay -eq 'Node') {
 }
 
 $null = New-Item -ItemType Directory -Force -Path $installDir
-foreach ($file in $script, $overlay, 'overlay-texts.json') {
+foreach ($file in $script, $overlay, 'overlay-texts.json', 'log-secrets.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $installDir -Force
 }
 Write-Json (Join-Path $installDir 'config.json') @{ command = @($StreamlinkPath) }

@@ -8,7 +8,7 @@ A browser extension that opens the Twitch stream or video you are looking at in
 - **Live channels**: the tab switches to the chat alone.
 - **Videos**: the Twitch player pauses, and VLC resumes at the same position.
 
-It works in Vivaldi and Edge, and should work in Chrome.
+It works in Vivaldi and Edge, and should work in Chrome, from version 120 of Chromium.
 
 ## Ads
 
@@ -24,8 +24,8 @@ Anything else is a matter of
 ## Installation
 
 You need [Streamlink](https://streamlink.github.io/install.html),
-[VLC](https://www.videolan.org/vlc/), and [Node.js](https://nodejs.org/) 20 or later to
-build the extension.
+[VLC](https://www.videolan.org/vlc/), and [Node.js](https://nodejs.org/) to build the
+extension: 22.13 or a later 22, 24, or 26 and later.
 
 Other players do not work, and the `player-args` of your Streamlink configuration are
 ignored.

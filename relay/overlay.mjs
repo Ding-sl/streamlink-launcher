@@ -1,4 +1,5 @@
-// Tells VLC what to show during ads, Node version. Must behave exactly like overlay.ps1.
+// Tells VLC what to show during ads, then hides the secrets of the Streamlink log.
+// Node version: must behave exactly like overlay.ps1.
 //   node overlay.mjs <Streamlink log> <overlay file> <Streamlink process ID> <language>
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -40,3 +41,10 @@ while (isRunning(Number(streamlinkId))) {
   }
   await sleep(POLL_INTERVAL_MS)
 }
+
+// Leaves the relay enough time to read the log of a failed launch.
+await sleep(POLL_INTERVAL_MS)
+const log = readFileSync(logPath, 'utf8')
+const { pattern, replacement } = JSON.parse(readFileSync(join(scriptDir, 'log-secrets.json'), 'utf8'))
+const safeLog = log.replace(new RegExp(pattern, 'g'), replacement)
+if (safeLog !== log) writeFileSync(logPath, safeLog)

@@ -10,7 +10,7 @@ export default defineManifest({
   default_locale: 'en',
   // Fixes the extension ID, which the relay's host manifest has to name.
   key: identity.extensionKey,
-  minimum_chrome_version: '116',
+  minimum_chrome_version: '120',
   permissions: ['activeTab', 'contextMenus', 'nativeMessaging', 'notifications', 'scripting'],
   background: { service_worker: 'src/background.ts', type: 'module' },
   action: { default_title: '__MSG_actionTitle__' },
