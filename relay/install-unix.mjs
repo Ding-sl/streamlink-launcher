@@ -10,17 +10,19 @@ import { fileURLToPath } from 'node:url'
 
 const CONFIG_DIR = process.env.XDG_CONFIG_HOME || '.config'
 const MAC_DIR = 'Library/Application Support'
-const CHROMIUM_HOSTS = 'NativeMessagingHosts'
+// The folder that shows a browser is there, and the one where it looks for host manifests.
+const browser = (dir, hostsName) => ({ dir, hostsDir: join(dir, hostsName) })
 const BROWSERS = {
   linux: {
-    chromium: ['google-chrome', 'microsoft-edge', 'vivaldi', 'chromium'].map((name) => join(CONFIG_DIR, name)),
-    firefox: ['.mozilla', join(CONFIG_DIR, 'mozilla')],
-    firefoxHosts: 'native-messaging-hosts',
+    chromium: ['google-chrome', 'microsoft-edge', 'vivaldi', 'chromium']
+      .map((name) => browser(join(CONFIG_DIR, name), 'NativeMessagingHosts')),
+    // Not created if missing: a new ~/.mozilla would make a recent Firefox move its profiles there.
+    firefox: ['.mozilla', join(CONFIG_DIR, 'mozilla')].map((dir) => browser(dir, 'native-messaging-hosts')),
   },
   darwin: {
-    chromium: ['Google/Chrome', 'Microsoft Edge', 'Vivaldi', 'Chromium'].map((name) => join(MAC_DIR, name)),
-    firefox: [join(MAC_DIR, 'Mozilla')],
-    firefoxHosts: 'NativeMessagingHosts',
+    chromium: ['Google/Chrome', 'Microsoft Edge', 'Vivaldi', 'Chromium']
+      .map((name) => browser(join(MAC_DIR, name), 'NativeMessagingHosts')),
+    firefox: [{ dir: join(MAC_DIR, 'Firefox'), hostsDir: join(MAC_DIR, 'Mozilla', 'NativeMessagingHosts') }],
   },
 }
 
@@ -32,8 +34,8 @@ const [firstArg] = process.argv.slice(2)
 
 const browsers = BROWSERS[process.platform]
 if (!browsers) fail('This installer is for Linux and macOS. On Windows, use install.ps1.')
-const chromiumManifests = hostManifestPaths(browsers.chromium, CHROMIUM_HOSTS)
-const firefoxManifests = hostManifestPaths(browsers.firefox, browsers.firefoxHosts)
+const chromiumManifests = hostManifestPaths(browsers.chromium)
+const firefoxManifests = hostManifestPaths(browsers.firefox)
 
 if (firstArg === '--remove') {
   for (const path of [...chromiumManifests, ...firefoxManifests, installDir]) rmSync(path, { recursive: true, force: true })
@@ -42,12 +44,10 @@ if (firstArg === '--remove') {
   install()
 }
 
-// Only in existing folders: creating ~/.mozilla would make a recent Firefox move its profiles there.
-function hostManifestPaths(dirs, hostsDir) {
-  return dirs
-    .map((dir) => resolve(homedir(), dir))
-    .filter((dir) => existsSync(dir))
-    .map((dir) => join(dir, hostsDir, `${hostName}.json`))
+function hostManifestPaths(candidates) {
+  return candidates
+    .filter(({ dir }) => existsSync(resolve(homedir(), dir)))
+    .map(({ hostsDir }) => resolve(homedir(), hostsDir, `${hostName}.json`))
 }
 
 function install() {
