@@ -2,7 +2,7 @@
 // docs/relay-protocol.md is the contract, tests/relay.test.ts checks both.
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
@@ -80,6 +80,8 @@ function toStreamlinkArgs(request, logPath, overlayPath) {
 
 function prepareLogPath() {
   mkdirSync(logDir, { recursive: true })
+  // Logs may hold access tokens. No effect on Windows, where the folder is already private.
+  chmodSync(logDir, 0o700)
   for (const name of readdirSync(logDir)) {
     const path = join(logDir, name)
     try {

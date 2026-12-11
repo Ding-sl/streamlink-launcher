@@ -46,7 +46,7 @@ function install() {
   const launcherPath = join(installDir, 'relay.sh')
   writeFileSync(
     launcherPath,
-    `#!/bin/sh\nexec "${realpathSync(process.execPath)}" "${join(installDir, 'relay.mjs')}"\n`,
+    `#!/bin/sh\nexec ${shellQuote(realpathSync(process.execPath))} ${shellQuote(join(installDir, 'relay.mjs'))}\n`,
     { mode: 0o755 },
   )
 
@@ -74,6 +74,10 @@ function findStreamlink() {
   } catch {
     return fail(`${name} not found. Install Streamlink, or pass its command as arguments.`)
   }
+}
+
+function shellQuote(text) {
+  return `'${text.replaceAll("'", "'\\''")}'`
 }
 
 function fail(message) {

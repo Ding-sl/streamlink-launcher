@@ -172,6 +172,8 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
     ['a JSON scalar', 42],
     ['null', null],
     ['an unknown kind', { kind: 'clip', channel: 'mynthos', streams: 'best', language: 'en' }],
+    ['a list', [{ kind: 'live', channel: 'mynthos', streams: 'best', language: 'en' }]],
+    ['a list as kind', { kind: ['live'], channel: 'mynthos', streams: 'best', language: 'en' }],
     ['a missing channel', { kind: 'live', streams: 'best', language: 'en' }],
     ['an unknown language', { kind: 'live', channel: 'mynthos', streams: 'best', language: 'de' }],
     ['a missing language', { kind: 'live', channel: 'mynthos', streams: 'best' }],

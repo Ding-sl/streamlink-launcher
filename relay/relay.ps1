@@ -15,6 +15,7 @@ $PollIntervalMs = 200
 $LogRetentionHours = 24
 
 # \A and \z rather than ^ and $, which would accept a trailing newline.
+$KindPattern = '\A(live|video)\z'
 $ChannelPattern = '\A[a-z0-9_]{1,25}\z'
 $VideoIdPattern = '\A[0-9]{1,20}\z'
 $StreamsPattern = '\A[a-z0-9_]+(,[a-z0-9_]+){0,9}\z'
@@ -42,7 +43,10 @@ function Read-Message {
     $stdin = [Console]::OpenStandardInput()
     $length = [BitConverter]::ToUInt32((Read-Bytes $stdin 4), 0)
     if ($length -gt $MaxMessageBytes) { throw 'message too long' }
-    return [Text.Encoding]::UTF8.GetString((Read-Bytes $stdin $length)) | ConvertFrom-Json
+    $json = [Text.Encoding]::UTF8.GetString((Read-Bytes $stdin $length))
+    # PowerShell would unroll a list of one object.
+    if ($json -notmatch '\A\s*\{') { throw 'not an object' }
+    return $json | ConvertFrom-Json
 }
 
 function Write-Message([hashtable]$Response) {
@@ -71,21 +75,19 @@ function Get-PlayerArgs([string]$OverlayPath) {
 function Get-StreamlinkArgs($Request, [string]$LogPath, [string]$OverlayPath) {
     # Never log at the debug level: it would write the user's Twitch token to the log.
     $arguments = @('--loglevel', 'info', '--logfile', $LogPath, (Get-PlayerArgs $OverlayPath))
+    Assert-Matches $Request.kind $KindPattern 'kind'
     Assert-Matches $Request.streams $StreamsPattern 'streams'
 
     if ($Request.kind -ceq 'live') {
         Assert-Matches $Request.channel $ChannelPattern 'channel'
         return $arguments + @("https://www.twitch.tv/$($Request.channel)", $Request.streams)
     }
-    if ($Request.kind -ceq 'video') {
-        Assert-Matches $Request.videoId $VideoIdPattern 'videoId'
-        $offset = $Request.offsetSeconds
-        $isInteger = $offset -is [int] -or $offset -is [long]
-        if (-not $isInteger -or $offset -lt 0 -or $offset -gt $MaxOffsetSeconds) { throw 'bad offsetSeconds' }
-        if ($offset -gt 0) { $arguments += @('--hls-start-offset', (Format-Offset $offset)) }
-        return $arguments + @("https://www.twitch.tv/videos/$($Request.videoId)", $Request.streams)
-    }
-    throw 'bad kind'
+    Assert-Matches $Request.videoId $VideoIdPattern 'videoId'
+    $offset = $Request.offsetSeconds
+    $isInteger = $offset -is [int] -or $offset -is [long]
+    if (-not $isInteger -or $offset -lt 0 -or $offset -gt $MaxOffsetSeconds) { throw 'bad offsetSeconds' }
+    if ($offset -gt 0) { $arguments += @('--hls-start-offset', (Format-Offset $offset)) }
+    return $arguments + @("https://www.twitch.tv/videos/$($Request.videoId)", $Request.streams)
 }
 
 function New-LogPath {
