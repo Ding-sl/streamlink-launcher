@@ -5,7 +5,9 @@ a native messaging relay.
 
 ## Commands
 
-- `npm run check`: types, lint, tests and build. Run it before declaring anything done.
+- `npm run check`: types, lint, tests and both builds. Run it before declaring anything done.
+- `npm run build`: the extension for Chromium, in `dist`. `npm run build:firefox`: the one for
+  Firefox, in `dist-firefox`.
 - `npx vitest run src`: fast tests only, without the relays.
 - `relay/install.ps1`: installs a **copy** of the relay in `%LOCALAPPDATA%\streamlink-launcher`.
   Run it again after changing a relay.
@@ -15,7 +17,7 @@ a native messaging relay.
 - `src/core/`: pure logic, unit-tested, no `chrome.*` call.
 - `src/background.ts`: the service worker, the only file that uses `chrome.*`.
 - `relay/`: the two relays, their ad overlay helpers, their installers, and `identity.json`
-  (extension ID and host name).
+  (extension IDs and host name).
 - `public/_locales/`: interface texts, in English and French. Keep both in step.
 
 ## Rules
@@ -25,7 +27,10 @@ a native messaging relay.
 - The relay is the security boundary (see ADR 0002). It never accepts a URL, an option or
   a command.
 - `.ps1` files stay ASCII, and `relay.ps1` must write nothing but its response to stdout.
-- Never change `extensionKey` in `relay/identity.json`: it would break installed relays.
+- Never change `extensionKey` nor `firefoxExtensionId` in `relay/identity.json`: it would break
+  installed relays.
+- On Windows, Firefox kills whatever its relay has started itself: `relay.ps1` starts programs
+  through WMI (see ADR 0009).
 - Never run Streamlink at the `debug` log level: it logs the user's Twitch token.
 - Vivaldi does not show badge texts: use notifications for feedback.
 

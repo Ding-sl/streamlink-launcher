@@ -3,7 +3,8 @@
 Installs, or with -Remove uninstalls, the Streamlink Launcher relay for the current Windows user.
 
 .PARAMETER Relay
-Which relay to install. PowerShell needs nothing else; Node needs Node.js 20 or later.
+Which relay to install. PowerShell needs nothing else. Node needs Node.js 20 or later, and does
+not work in Firefox.
 
 .PARAMETER StreamlinkPath
 Path of streamlinkw.exe, when it is not found automatically.
@@ -23,8 +24,9 @@ $ErrorActionPreference = 'Stop'
 $installDir = Join-Path $env:LOCALAPPDATA 'streamlink-launcher'
 $identity = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'identity.json') | ConvertFrom-Json
 # Vivaldi reads Chrome's key.
-$registryKeys = @('HKCU:\Software\Google\Chrome', 'HKCU:\Software\Microsoft\Edge') |
+$chromiumKeys = @('HKCU:\Software\Google\Chrome', 'HKCU:\Software\Microsoft\Edge') |
     ForEach-Object { "$_\NativeMessagingHosts\$($identity.hostName)" }
+$firefoxKey = "HKCU:\Software\Mozilla\NativeMessagingHosts\$($identity.hostName)"
 
 function Find-Streamlink {
     # streamlinkw.exe is the build without a console window.
@@ -54,8 +56,27 @@ function Write-Json([string]$Path, $Value) {
     [IO.File]::WriteAllText($Path, ($Value | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 }
 
+# Firefox refuses a manifest meant for Chromium, hence one per family of browsers.
+function Register-Relay([string]$FileName, [hashtable]$AllowedCallers, [string[]]$RegistryKeys) {
+    $manifestPath = Join-Path $installDir $FileName
+    Write-Json $manifestPath (@{
+            name        = $identity.hostName
+            description = 'Streamlink Launcher relay'
+            path        = $batPath
+            type        = 'stdio'
+        } + $AllowedCallers)
+    foreach ($key in $RegistryKeys) {
+        $null = New-Item -Path $key -Force
+        Set-ItemProperty -Path $key -Name '(default)' -Value $manifestPath
+    }
+}
+
+function Unregister-Relay([string[]]$RegistryKeys) {
+    $RegistryKeys | Where-Object { Test-Path $_ } | Remove-Item
+}
+
 if ($Remove) {
-    $registryKeys | Where-Object { Test-Path $_ } | Remove-Item
+    Unregister-Relay ($chromiumKeys + $firefoxKey)
     if (Test-Path -LiteralPath $installDir) { Remove-Item -LiteralPath $installDir -Recurse -Force }
     Write-Host 'Streamlink Launcher relay removed.'
     return
@@ -83,20 +104,15 @@ Write-Json (Join-Path $installDir 'config.json') @{ command = @($StreamlinkPath)
 $batPath = Join-Path $installDir 'relay.bat'
 Set-Content -LiteralPath $batPath -Encoding OEM -Value @('@echo off', $launch)
 
-$hostManifestPath = Join-Path $installDir 'host.json'
-Write-Json $hostManifestPath ([ordered]@{
-        name            = $identity.hostName
-        description     = 'Streamlink Launcher relay'
-        path            = $batPath
-        type            = 'stdio'
-        allowed_origins = @("chrome-extension://$($identity.extensionId)/")
-    })
-
-foreach ($key in $registryKeys) {
-    $null = New-Item -Path $key -Force
-    Set-ItemProperty -Path $key -Name '(default)' -Value $hostManifestPath
+Register-Relay 'host.json' @{ allowed_origins = @("chrome-extension://$($identity.extensionId)/") } $chromiumKeys
+if ($Relay -eq 'PowerShell') {
+    Register-Relay 'host-firefox.json' @{ allowed_extensions = @($identity.firefoxExtensionId) } $firefoxKey
+} else {
+    # Firefox would kill Streamlink as soon as the Node relay exits.
+    Unregister-Relay $firefoxKey
 }
 
 Write-Host "Streamlink Launcher relay installed ($Relay)."
 Write-Host "  Folder:     $installDir"
 Write-Host "  Streamlink: $StreamlinkPath"
+if ($Relay -eq 'Node') { Write-Host '  Firefox:    not supported by the Node relay, use the PowerShell one.' }

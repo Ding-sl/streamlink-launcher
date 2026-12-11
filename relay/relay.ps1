@@ -13,6 +13,7 @@ $StartupTimeoutSeconds = 20
 $SettleSeconds = 3
 $PollIntervalMs = 200
 $LogRetentionHours = 24
+$HiddenWindow = [uint16]0
 
 # \A and \z rather than ^ and $, which would accept a trailing newline.
 $KindPattern = '\A(live|video)\z'
@@ -150,15 +151,21 @@ function Test-WaitingForAd([string]$Log) {
     return ($Log -split 'Resuming stream output')[-1].Contains('Waiting for pre-roll ads')
 }
 
-# Start-Process joins its arguments with spaces and does not quote them.
+# Starts a program that outlives the relay, and returns its process ID.
+# Through WMI, as Firefox kills whatever its relay has started itself: see docs/adr/0009.
 function Start-Hidden([string]$FilePath, [string[]]$Arguments) {
     $quoted = $Arguments | ForEach-Object { if ($_ -match '[\s"]') { '"' + $_.Replace('"', '\"') + '"' } else { $_ } }
-    return Start-Process -FilePath $FilePath -ArgumentList $quoted -WindowStyle Hidden -PassThru
+    $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = $HiddenWindow }
+    $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+        CommandLine = "`"$FilePath`" $quoted"; ProcessStartupInformation = $startup
+    }
+    if ($result.ReturnValue -ne 0) { throw "could not start $FilePath (Windows error $($result.ReturnValue))" }
+    return [int]$result.ProcessId
 }
 
 # Shows ads in VLC for as long as Streamlink runs. Outlives the relay.
 function Start-Overlay([hashtable]$Session, [int]$StreamlinkId) {
-    $null = Start-Hidden 'powershell.exe' @(
+    $null = Start-Hidden (Join-Path $PSHOME 'powershell.exe') @(
         '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'overlay.ps1'),
         $Session.logPath, $Session.overlayPath, "$StreamlinkId", $Session.language
     )
@@ -171,12 +178,14 @@ function Start-Streamlink([hashtable]$Session) {
     # Without this file, VLC would show a default text.
     [IO.File]::WriteAllText($Session.overlayPath, ' ')
     try {
-        $process = Start-Hidden $command[0] (@($command | Select-Object -Skip 1) + $Session.arguments)
+        $streamlinkId = Start-Hidden $command[0] (@($command | Select-Object -Skip 1) + $Session.arguments)
     } catch {
         return New-Failure 'streamlink_not_found' $_.Exception.Message
     }
-    [IO.File]::WriteAllText((Get-PidPath $Session.logPath), $process.Id)
-    Start-Overlay $Session $process.Id
+    # Nothing if Streamlink has already stopped.
+    $process = Get-Process -Id $streamlinkId -ErrorAction SilentlyContinue
+    [IO.File]::WriteAllText((Get-PidPath $Session.logPath), $streamlinkId)
+    Start-Overlay $Session $streamlinkId
 
     $deadline = (Get-Date).AddSeconds($StartupTimeoutSeconds)
     $hasAnnouncedAd = $false
@@ -184,7 +193,7 @@ function Start-Streamlink([hashtable]$Session) {
     while ($true) {
         Start-Sleep -Milliseconds $PollIntervalMs
         # Sampled before reading the log, so the log of an exited process is complete.
-        $isOver = $process.HasExited
+        $isOver = -not $process -or $process.HasExited
         $log = Read-Log $Session.logPath
         if ($isOver) { return Get-FailureFromLog $log }
 

@@ -37,7 +37,8 @@ Streamlink, and those of the PowerShell relay only run on Windows.
 
 To try a change in the browser:
 
-1. Run `npm run build`, then reload the extension on the extensions page.
+1. Run `npm run build`, or `npm run build:firefox` for Firefox, then reload the extension on
+   the extensions page, or on `about:debugging` for Firefox.
 2. After a change in `relay/`, run its installer again: it works on a copy.
 
 ## Finding your way
@@ -58,8 +59,8 @@ To try a change in the browser:
   tokens.
 - **No new permission, and no data sent anywhere**, without discussing it first.
 - **`.ps1` files stay ASCII**, and a relay writes nothing but its messages to its output.
-- **`extensionKey` never changes** in `relay/identity.json`: it would break every installed
-  relay.
+- **`extensionKey` and `firefoxExtensionId` never change** in `relay/identity.json`: it would
+  break every installed relay.
 
 ## Adding a language
 

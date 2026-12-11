@@ -1,7 +1,7 @@
 # 0001 — A native messaging relay, in PowerShell and in Node
 
 - **Date**: 2026-12-11
-- **Status**: accepted
+- **Status**: accepted, amended by [0009](0009-launch-through-wmi.md) on Firefox
 - **Grilling session**: relay language and supported systems, 2026-12-11
 
 ## Context

@@ -8,7 +8,8 @@ A browser extension that opens the Twitch stream or video you are looking at in
 - **Live channels**: the tab switches to the chat alone.
 - **Videos**: the Twitch player pauses, and VLC resumes at the same position.
 
-It works in Vivaldi and Edge, and should work in Chrome, from version 120 of Chromium.
+It works in Vivaldi and Edge, and should work in Chrome, from version 120 of Chromium. It
+should also work in Firefox, from version 140, but **nobody has tried it yet**.
 
 ## Ads
 
@@ -32,6 +33,8 @@ ignored.
 
 ### 1. The extension
 
+#### Vivaldi, Edge and Chrome
+
 ```bash
 npm install
 npm run build
@@ -39,6 +42,20 @@ npm run build
 
 Open `vivaldi://extensions`, `edge://extensions` or `chrome://extensions`, turn on
 developer mode, then load the `dist` folder as an unpacked extension.
+
+#### Firefox
+
+```bash
+npm install
+npm run build:firefox
+```
+
+Open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on", then the file
+`dist-firefox/manifest.json`. The extension, named "Twitch to VLC with Streamlink", is in the
+extensions menu of the toolbar, where you can pin it.
+
+Firefox forgets it when it closes: this will last until the extension is in the catalogue of
+Mozilla. It does not work in private windows.
 
 ### 2. The relay
 
@@ -50,7 +67,7 @@ On Windows, with nothing else to install:
 powershell -ExecutionPolicy Bypass -File .\relay\install.ps1
 ```
 
-Add `-Relay Node` to use the Node version instead.
+Add `-Relay Node` to use the Node version instead, which does not work in Firefox.
 
 On Linux and macOS (**untested**,
 [reports welcome](https://github.com/Ding-sl/streamlink-launcher/issues/new/choose)):
@@ -76,6 +93,7 @@ Bug reports, tests on Linux and macOS, translations and pull requests are welcom
 
 - [Relay protocol](docs/relay-protocol.md)
 - [Architecture decisions](docs/adr)
+- [Publishing on addons.mozilla.org](docs/firefox-publishing.md)
 
 ## License
 

@@ -6,6 +6,9 @@ The contract between the extension and its relays. `relay/relay.ps1` and
 The transport is [native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging):
 a 4-byte little-endian length, then UTF-8 JSON. The browser starts one relay per request.
 
+Streamlink outlives the relay. On Windows, Firefox kills whatever its relay has started itself:
+only the PowerShell relay gets around it, see [ADR 0009](adr/0009-launch-through-wmi.md).
+
 ## Request
 
 | Field | Present for | Value |
@@ -50,5 +53,7 @@ The installer sets up a folder holding the relay and:
   with each stream. Once Streamlink has stopped, it hides the secrets of its log;
 - `overlay-texts.json`: the texts shown in VLC;
 - `log-secrets.json`: what to hide in logs and error details;
+- `host.json` and, for Firefox, `host-firefox.json`: on Windows, what tells the browsers where the
+  relay is, and which extension may start it;
 - `logs/`: for each launch, a Streamlink log, its process ID, and the `.txt` file that VLC
   shows, deleted by a later launch after 24 hours, unless Streamlink is still running.

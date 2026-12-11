@@ -5,6 +5,8 @@ import {
 } from './core/launch'
 import { chatUrl, parseTwitchUrl, type TwitchTarget } from './core/twitchUrl'
 
+const IS_FIREFOX = import.meta.env.MODE === 'firefox'
+
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.contextMenus.removeAll()
   for (const { id, messageKey } of QUALITY_MENU) {
@@ -118,8 +120,9 @@ async function notify(messageKey: string, options: NotifyOptions = {}): Promise<
   await chrome.notifications.create(id, {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-    title: chrome.i18n.getMessage('appName'),
+    title: chrome.runtime.getManifest().name,
     message: [chrome.i18n.getMessage(messageKey), detail].filter(Boolean).join('\n'),
-    requireInteraction,
+    // Firefox rejects the options that it does not know.
+    ...(!IS_FIREFOX && { requireInteraction }),
   })
 }

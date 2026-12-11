@@ -7,6 +7,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import identity from '../relay/identity.json'
 
 const FAKE_STREAMLINK = resolve('tests/fixtures/fakeStreamlink.mjs')
+const POWERSHELL = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File']
+const RUN_LIKE_FIREFOX = [...POWERSHELL, resolve('tests/fixtures/runLikeFirefox.ps1')]
 
 const RELAYS = [
   { name: 'Node', script: 'relay.mjs', overlay: 'overlay.mjs', command: [process.execPath], isSupported: true },
@@ -14,7 +16,7 @@ const RELAYS = [
     name: 'PowerShell',
     script: 'relay.ps1',
     overlay: 'overlay.ps1',
-    command: ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'],
+    command: POWERSHELL,
     isSupported: process.platform === 'win32',
   },
 ]
@@ -39,15 +41,15 @@ function unframe(output: Buffer): unknown[] {
 }
 
 // Every relay must pass the same suite: see docs/relay-protocol.md.
-describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({ script, overlay, command }) => {
+describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({ name, script, overlay, command }) => {
   let dir: string
 
   function configure(streamlinkCommand: string[]): void {
     writeFileSync(join(dir, 'config.json'), JSON.stringify({ command: streamlinkCommand }))
   }
 
-  async function exchange(input: Buffer): Promise<unknown[]> {
-    const [file, ...args] = [...command, join(dir, script)]
+  async function exchange(input: Buffer, launcher: string[] = []): Promise<unknown[]> {
+    const [file, ...args] = [...launcher, ...command, join(dir, script)]
     const relay = spawn(file, args, { windowsHide: true })
     const chunks: Buffer[] = []
     relay.stdout.on('data', (chunk: Buffer) => chunks.push(chunk))
@@ -104,6 +106,14 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
     expect(args.slice(0, 3)).toEqual(['--loglevel', 'info', '--logfile'])
     expect(args[4]).toMatch(/^--player-args=--sub-source=marq --marq-position=8 --marq-file="[^\\"]+\.txt"$/)
     expect(args.slice(5)).toEqual(['https://www.twitch.tv/mynthos', '720p60,720p,best'])
+  })
+
+  // The Node relay is not available in Firefox on Windows: see docs/adr/0009-launch-through-wmi.md.
+  it.runIf(name === 'PowerShell')('leaves Streamlink running after Firefox has ended the relay', async () => {
+    const request = { kind: 'live', channel: 'mynthos', streams: 'best', language: 'en' }
+    expect(await exchange(frame(request), RUN_LIKE_FIREFOX)).toEqual([{ ok: true }])
+    const streamlinkId = Number(readFileSync(streamlinkArgs()[3].replace(/\.log$/, '.pid'), 'utf8'))
+    expect(() => process.kill(streamlinkId, 0)).not.toThrow()
   })
 
   it('resumes a video where it was', async () => {
