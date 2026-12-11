@@ -90,12 +90,13 @@ function Get-StreamlinkArgs($Request, [string]$LogPath, [string]$OverlayPath) {
     return $arguments + @("https://www.twitch.tv/videos/$($Request.videoId)", $Request.streams)
 }
 
-function Get-PidPath([string]$LogPath) {
-    return [IO.Path]::ChangeExtension($LogPath, '.pid')
+# The files of a session only differ by their extension.
+function Get-PidPath([string]$SessionPath) {
+    return [IO.Path]::ChangeExtension($SessionPath, '.pid')
 }
 
-function Test-SessionRunning([string]$LogPath) {
-    $pidPath = Get-PidPath $LogPath
+function Test-SessionRunning([string]$SessionPath) {
+    $pidPath = Get-PidPath $SessionPath
     if (-not (Test-Path -LiteralPath $pidPath)) { return $false }
     $streamlinkId = [int][IO.File]::ReadAllText($pidPath)
     return [bool](Get-Process -Id $streamlinkId -ErrorAction SilentlyContinue)
@@ -106,11 +107,10 @@ function New-LogPath {
     $expiry = (Get-Date).AddHours(-$LogRetentionHours)
     foreach ($file in @(Get-ChildItem -LiteralPath $logDir -File)) {
         try {
+            if (Test-SessionRunning $file.FullName) { continue }
             if ($file.LastWriteTime -lt $expiry) { Remove-Item -LiteralPath $file.FullName -Force }
             # The overlay helper normally does it, unless the computer was shut down during a stream.
-            elseif ($file.Extension -eq '.log' -and -not (Test-SessionRunning $file.FullName)) {
-                Hide-FileSecrets $file.FullName
-            }
+            elseif ($file.Extension -eq '.log') { Hide-FileSecrets $file.FullName }
         } catch {
             # In use, or just deleted by another launch: never a reason not to launch.
         }

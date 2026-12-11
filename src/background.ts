@@ -30,7 +30,7 @@ async function launchFromTab(tab: chrome.tabs.Tab, streams: string): Promise<voi
   const position = target.kind === 'video' ? await readVideoPosition(tabId) : 0
   const request = buildLaunchRequest(target, streams, position, chrome.i18n.getMessage('relayLanguage'))
 
-  const adNotificationId = `ad-${tabId}`
+  const adNotificationId = crypto.randomUUID()
   let release: Promise<void> | undefined
   const releaseOnce = () => (release ??= releaseTab(tabId, url, target))
 

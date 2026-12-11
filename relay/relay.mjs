@@ -78,14 +78,15 @@ function toStreamlinkArgs(request, logPath, overlayPath) {
   throw new Error('bad kind')
 }
 
-function pidPathOf(logPath) {
-  return logPath.replace(/\.log$/, '.pid')
+/** The files of a session only differ by their extension. */
+function pidPathOf(sessionPath) {
+  return sessionPath.replace(/\.\w+$/, '.pid')
 }
 
-function isSessionRunning(logPath) {
-  if (!existsSync(pidPathOf(logPath))) return false
+function isSessionRunning(sessionPath) {
+  if (!existsSync(pidPathOf(sessionPath))) return false
   try {
-    return process.kill(Number(readFileSync(pidPathOf(logPath), 'utf8')), 0)
+    return process.kill(Number(readFileSync(pidPathOf(sessionPath), 'utf8')), 0)
   } catch {
     return false
   }
@@ -98,9 +99,10 @@ function prepareLogPath() {
   for (const name of readdirSync(logDir)) {
     const path = join(logDir, name)
     try {
+      if (isSessionRunning(path)) continue
       if (Date.now() - statSync(path).mtimeMs > LOG_RETENTION_MS) rmSync(path, { force: true })
       // The overlay helper normally does it, unless the computer was shut down during a stream.
-      else if (name.endsWith('.log') && !isSessionRunning(path)) hideSecretsOfFile(path)
+      else if (name.endsWith('.log')) hideSecretsOfFile(path)
     } catch {
       // In use, or just deleted by another launch: never a reason not to launch.
     }

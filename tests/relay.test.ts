@@ -168,6 +168,18 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
     expect(readFileSync(path, 'utf8')).toBe('Unable to open URL: [hidden] (é)\n')
   })
 
+  it.each([
+    { state: 'stopped', processId: () => spawnSync(process.execPath, ['--version']).pid, isKept: false },
+    { state: 'running', processId: () => process.pid, isKept: true },
+  ])('deletes the expired files of a session unless it is running: $state', async ({ state, processId, isKept }) => {
+    const logPath = writeSecretLog(`expired-${state}`, processId())
+    const paths = ['.log', '.pid', '.txt'].map((extension) => logPath.replace('.log', extension))
+    writeFileSync(paths[2], ' ')
+    for (const path of paths) utimesSync(path, 0, 0)
+    await send({ kind: 'live', channel: 'offline', streams: 'best', language: 'en' })
+    expect(paths.map((path) => existsSync(path))).toEqual([isKept, isKept, isKept])
+  })
+
   it('leaves the log of a running session alone', async () => {
     const path = writeSecretLog('running', process.pid)
     await send({ kind: 'live', channel: 'offline', streams: 'best', language: 'en' })
