@@ -73,4 +73,9 @@ Remove the extension from the browser, then run the installer again with `-Remov
 
 ## License
 
-Not decided yet: all rights reserved in the meantime.
+Copyright (C) 2026 Dingsl.
+
+Streamlink Launcher is free software, under version 3 of the
+[GNU General Public License](LICENSE): you may use, change and share it, but the versions
+you share must stay under the same license, with their source code. It comes without any
+warranty.
