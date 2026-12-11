@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Ding-sl/streamlink-launcher/security/advisories/new
+    about: Report it privately, please.
+  - name: Problem with Streamlink itself
+    url: https://streamlink.github.io/
+    about: If "streamlink <Twitch address> best" also fails in a terminal, the extension is not the cause.

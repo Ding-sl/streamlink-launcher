@@ -1,0 +1,17 @@
+{
+  "appName": { "message": "Streamlink Launcher" },
+  "appDescription": { "message": "Ouvre le direct ou la vidéo Twitch en cours dans Streamlink." },
+  "actionTitle": { "message": "Regarder avec Streamlink" },
+  "quality1080p": { "message": "Regarder en 1080p" },
+  "quality720p": { "message": "Regarder en 720p" },
+  "quality480p": { "message": "Regarder en 480p" },
+  "quality360p": { "message": "Regarder en 360p" },
+  "qualityAudio": { "message": "Audio seul" },
+  "relayLanguage": { "message": "fr" },
+  "adInProgress": { "message": "Pub en cours : VLC s'ouvrira dès qu'elle sera finie." },
+  "errorNotTwitch": { "message": "Ouvrez d'abord un direct ou une vidéo Twitch." },
+  "errorRelayUnreachable": { "message": "Le relais Streamlink ne répond pas. Relancez son installation." },
+  "errorStreamUnavailable": { "message": "Cette chaîne est hors ligne, ou cette vidéo est indisponible." },
+  "errorStreamlinkNotFound": { "message": "Streamlink est introuvable. Installez-le, puis relancez l'installation du relais." },
+  "errorLaunchFailed": { "message": "Streamlink n'a pas pu ouvrir ce contenu." }
+}

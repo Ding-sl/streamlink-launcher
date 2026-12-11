@@ -1,0 +1,52 @@
+name: Linux or macOS report
+description: Tell whether the extension works on your system, which the author cannot test
+title: "[Platform] "
+body:
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does it work?
+      options:
+        - Yes, completely
+        - Partly
+        - "No"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and version
+      placeholder: e.g. Fedora 44, macOS 27
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: Say how it was installed too (package, Flatpak, Snap, etc.).
+      placeholder: e.g. Vivaldi 7.9, from the official package
+    validations:
+      required: true
+  - type: input
+    id: programs
+    attributes:
+      label: Streamlink and VLC versions
+      description: Say how they were installed too.
+      placeholder: e.g. Streamlink 8.6.3 from pip, VLC 3.0.21 from Flatpak
+    validations:
+      required: true
+  - type: checkboxes
+    id: features
+    attributes:
+      label: What works?
+      options:
+        - label: The relay installer
+        - label: Opening a live channel
+        - label: Opening a video where it was
+        - label: The notification of an ad before the stream
+        - label: The message in VLC during an ad
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What fails, with any error message. Remove any token or personal information.

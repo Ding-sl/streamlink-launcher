@@ -1,0 +1,51 @@
+name: Broken by an update
+description: It used to work, until Twitch, Streamlink, VLC or the browser changed
+title: "[Breakage] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: what
+    attributes:
+      label: What stopped working?
+      multiple: true
+      options:
+        - Recognizing a Twitch page
+        - Starting Streamlink or VLC
+        - Switching to the chat, or pausing the video
+        - The notification of an ad before the stream
+        - The message in VLC during an ad
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: suspect
+    attributes:
+      label: What was updated?
+      description: Twitch, Streamlink, VLC or the browser, with the old and new versions if you know them.
+      placeholder: e.g. Streamlink 8.6.3 to 8.7.0
+    validations:
+      required: true
+  - type: dropdown
+    id: streamlink-alone
+    attributes:
+      label: Does Streamlink work on its own?
+      description: Run `streamlink https://www.twitch.tv/<channel> best` in a terminal.
+      options:
+        - "Yes"
+        - "No"
+        - I have not tried
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: |
+        The Twitch address, your system, and the most recent `.log` file of this folder, once VLC is closed:
+
+        - Windows: `%LOCALAPPDATA%\streamlink-launcher\logs`
+        - Linux and macOS: `~/.local/share/streamlink-launcher/logs`
+
+        Remove any token or personal information.
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+{
+  "appName": { "message": "Streamlink Launcher" },
+  "appDescription": { "message": "Opens the current Twitch stream or video in Streamlink." },
+  "actionTitle": { "message": "Watch with Streamlink" },
+  "quality1080p": { "message": "Watch in 1080p" },
+  "quality720p": { "message": "Watch in 720p" },
+  "quality480p": { "message": "Watch in 480p" },
+  "quality360p": { "message": "Watch in 360p" },
+  "qualityAudio": { "message": "Audio only" },
+  "relayLanguage": { "message": "en" },
+  "adInProgress": { "message": "Ad break: VLC will open when it ends." },
+  "errorNotTwitch": { "message": "Open a Twitch stream or video first." },
+  "errorRelayUnreachable": { "message": "The Streamlink relay is not responding. Run its installer again." },
+  "errorStreamUnavailable": { "message": "This channel is offline, or this video is unavailable." },
+  "errorStreamlinkNotFound": { "message": "Streamlink was not found. Install it, then run the relay installer again." },
+  "errorLaunchFailed": { "message": "Streamlink could not open this stream." }
+}

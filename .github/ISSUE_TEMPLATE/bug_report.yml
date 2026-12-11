@@ -1,0 +1,84 @@
+name: Bug report
+description: Something does not work as documented
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The problem, and what you expected instead. In English or in French.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open https://www.twitch.tv/...
+        2. Click the icon of the extension
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: e.g. Vivaldi 7.9
+    validations:
+      required: true
+  - type: dropdown
+    id: relay
+    attributes:
+      label: Relay
+      description: PowerShell, unless you chose Node when installing. Always Node on Linux and macOS.
+      options:
+        - PowerShell
+        - Node
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: streamlink
+    attributes:
+      label: Streamlink version
+      description: Shown by `streamlink --version`.
+      placeholder: e.g. 8.6.3
+    validations:
+      required: true
+  - type: input
+    id: vlc
+    attributes:
+      label: VLC version
+      placeholder: e.g. 3.0.21
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Close VLC, then paste the most recent `.log` file of this folder:
+
+        - Windows: `%LOCALAPPDATA%\streamlink-launcher\logs`
+        - Linux and macOS: `~/.local/share/streamlink-launcher/logs`
+
+        It shows the channel you were watching. Remove any address with a long series of random characters: it may hold a token.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for the same problem
+          required: true
+        - label: I removed any token or personal information
+          required: true

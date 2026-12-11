@@ -1,0 +1,10 @@
+{
+  "en": {
+    "ad": "Ad break, back soon",
+    "timedAd": "Ad break ({seconds} s), back soon"
+  },
+  "fr": {
+    "ad": "Pub en cours, reprise bientôt",
+    "timedAd": "Pub en cours ({seconds} s), reprise bientôt"
+  }
+}
