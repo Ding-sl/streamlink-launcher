@@ -95,6 +95,10 @@ Bug reports, tests on Linux and macOS, translations and pull requests are welcom
 - [Architecture decisions](docs/adr)
 - [Publishing on addons.mozilla.org](docs/firefox-publishing.md)
 
+## Use of AI
+
+This project is developed with the help of AI.
+
 ## License
 
 Copyright (C) 2026 Dingsl.
