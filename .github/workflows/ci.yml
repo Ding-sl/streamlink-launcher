@@ -42,8 +42,12 @@ jobs:
           XDG_CONFIG_HOME: ''
         run: |
           mkdir -p "$HOME/.config/google-chrome" "$HOME/Library/Application Support/Google/Chrome"
+          mkdir -p "$HOME/.mozilla" "$HOME/Library/Application Support/Firefox"
           node relay/install-unix.mjs sh
+          grep -rq '"allowed_extensions"' "$HOME"
+          grep -rq '"allowed_origins"' "$HOME"
           # A request with no content: the relay must start, and refuse it.
           printf '\002\000\000\000{}' | "$HOME/.local/share/streamlink-launcher/relay.sh" | grep -a invalid_request
           node relay/install-unix.mjs --remove
           test ! -e "$HOME/.local/share/streamlink-launcher"
+          ! grep -rq '"allowed_' "$HOME"
