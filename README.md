@@ -93,7 +93,6 @@ Bug reports, tests on Linux and macOS, translations and pull requests are welcom
 
 - [Relay protocol](docs/relay-protocol.md)
 - [Architecture decisions](docs/adr)
-- [Publishing on addons.mozilla.org](docs/firefox-publishing.md)
 
 ## Use of AI
 

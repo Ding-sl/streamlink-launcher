@@ -47,5 +47,4 @@ documentation of Firefox:
 - The installers register the relay with Firefox too, with a host manifest of its own.
 - A reviewer of Mozilla may ask for another declaration of data.
 - The relay is still installed separately, from this repository.
-- The steps of a publication are in `docs/firefox-publishing.md`.
 - Tried in Firefox on Windows on 2026-12-11, with a live channel. Not checked on Linux and macOS.
