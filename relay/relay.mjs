@@ -86,6 +86,8 @@ function prepareLogPath() {
     const path = join(logDir, name)
     try {
       if (Date.now() - statSync(path).mtimeMs > LOG_RETENTION_MS) rmSync(path, { force: true })
+      // The overlay helper normally does it, unless the computer was shut down during a stream.
+      else if (name.endsWith('.log')) hideSecretsOfFile(path)
     } catch {
       // In use, or just deleted by another launch: never a reason not to launch.
     }
@@ -97,6 +99,12 @@ function prepareLogPath() {
 function hideSecrets(text) {
   const { pattern, replacement } = JSON.parse(readFileSync(join(relayDir, 'log-secrets.json'), 'utf8'))
   return text.replace(new RegExp(pattern, 'g'), replacement)
+}
+
+function hideSecretsOfFile(path) {
+  const text = readFileSync(path, 'utf8')
+  const safeText = hideSecrets(text)
+  if (safeText !== text) writeFileSync(path, safeText)
 }
 
 function failureFromLog(log) {

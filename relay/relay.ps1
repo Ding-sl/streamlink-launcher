@@ -93,8 +93,15 @@ function Get-StreamlinkArgs($Request, [string]$LogPath, [string]$OverlayPath) {
 function New-LogPath {
     $null = New-Item -ItemType Directory -Force -Path $logDir
     $expiry = (Get-Date).AddHours(-$LogRetentionHours)
-    Get-ChildItem -LiteralPath $logDir -File | Where-Object { $_.LastWriteTime -lt $expiry } |
-        Remove-Item -Force -ErrorAction SilentlyContinue
+    foreach ($file in @(Get-ChildItem -LiteralPath $logDir -File)) {
+        try {
+            if ($file.LastWriteTime -lt $expiry) { Remove-Item -LiteralPath $file.FullName -Force }
+            # The overlay helper normally does it, unless the computer was shut down during a stream.
+            elseif ($file.Extension -eq '.log') { Hide-FileSecrets $file.FullName }
+        } catch {
+            # In use, or just deleted by another launch: never a reason not to launch.
+        }
+    }
     return Join-Path $logDir "$([guid]::NewGuid()).log"
 }
 
@@ -111,6 +118,12 @@ function Hide-Secrets([string]$Text) {
     $secretsPath = Join-Path $PSScriptRoot 'log-secrets.json'
     $secrets = Get-Content -Raw -Encoding UTF8 -LiteralPath $secretsPath | ConvertFrom-Json
     return $Text -creplace $secrets.pattern, $secrets.replacement
+}
+
+function Hide-FileSecrets([string]$Path) {
+    $text = Read-Log $Path
+    $safeText = Hide-Secrets $text
+    if ($safeText -cne $text) { [IO.File]::WriteAllText($Path, $safeText) }
 }
 
 function Get-FailureFromLog([string]$Log) {

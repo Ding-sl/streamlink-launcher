@@ -153,6 +153,14 @@ describe.each(RELAYS.filter(({ isSupported }) => isSupported))('$name relay', ({
     expect(log()).toContain('Could not open stream [hidden] (No data)')
   })
 
+  it('hides the secrets of a log left by an interrupted session', async () => {
+    const path = join(dir, 'logs', 'interrupted.log')
+    mkdirSync(join(dir, 'logs'), { recursive: true })
+    writeFileSync(path, 'Unable to open URL: https://example.com/?token=secret (é)\n')
+    await send({ kind: 'live', channel: 'offline', streams: 'best', language: 'en' })
+    expect(readFileSync(path, 'utf8')).toBe('Unable to open URL: [hidden] (é)\n')
+  })
+
   it('launches even when an expired log cannot be deleted', async () => {
     const path = join(dir, 'logs', 'not-deletable')
     mkdirSync(path, { recursive: true })

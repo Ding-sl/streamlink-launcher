@@ -9,7 +9,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const BROWSER_DIRS = {
-  linux: ['.config/google-chrome', '.config/microsoft-edge', '.config/vivaldi', '.config/chromium'],
+  linux: ['google-chrome', 'microsoft-edge', 'vivaldi', 'chromium']
+    .map((name) => join(process.env.XDG_CONFIG_HOME || '.config', name)),
   darwin: ['Google/Chrome', 'Microsoft Edge', 'Vivaldi', 'Chromium']
     .map((name) => `Library/Application Support/${name}`),
 }
@@ -23,7 +24,7 @@ const [firstArg] = process.argv.slice(2)
 const browserDirs = BROWSER_DIRS[process.platform]
 if (!browserDirs) fail('This installer is for Linux and macOS. On Windows, use install.ps1.')
 const hostManifestPaths = browserDirs
-  .map((dir) => join(homedir(), dir))
+  .map((dir) => resolve(homedir(), dir))
   .filter((dir) => existsSync(dir))
   .map((dir) => join(dir, 'NativeMessagingHosts', `${hostName}.json`))
 
