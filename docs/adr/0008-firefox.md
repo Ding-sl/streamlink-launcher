@@ -48,4 +48,4 @@ documentation of Firefox:
 - A reviewer of Mozilla may ask for another declaration of data.
 - The relay is still installed separately, from this repository.
 - The steps of a publication are in `docs/firefox-publishing.md`.
-- Nothing here has been tried in a real Firefox yet.
+- Tried in Firefox on Windows on 2026-12-11, with a live channel. Not checked on Linux and macOS.

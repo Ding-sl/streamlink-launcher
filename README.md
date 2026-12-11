@@ -8,8 +8,8 @@ A browser extension that opens the Twitch stream or video you are looking at in
 - **Live channels**: the tab switches to the chat alone.
 - **Videos**: the Twitch player pauses, and VLC resumes at the same position.
 
-It works in Vivaldi and Edge, and should work in Chrome, from version 120 of Chromium. It
-should also work in Firefox, from version 140, but **nobody has tried it yet**.
+It works in Vivaldi, Edge and Firefox, and should work in Chrome, from version 120 of Chromium
+or 140 of Firefox.
 
 ## Ads
 
