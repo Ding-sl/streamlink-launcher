@@ -1,7 +1,7 @@
 {
   "appName": { "message": "Streamlink Launcher" },
-  "appDescription": { "message": "Opens the current Twitch stream or video in Streamlink." },
-  "actionTitle": { "message": "Open this Twitch page in Streamlink" },
+  "appDescription": { "message": "Opens the current Twitch stream or video in VLC, through Streamlink." },
+  "actionTitle": { "message": "Open this Twitch page in VLC" },
   "quality1080p": { "message": "Watch in 1080p" },
   "quality720p": { "message": "Watch in 720p" },
   "quality480p": { "message": "Watch in 480p" },
