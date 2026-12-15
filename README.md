@@ -25,26 +25,14 @@ Anything else is a matter of
 ## Installation
 
 You need [Streamlink](https://streamlink.github.io/install.html),
-[VLC](https://www.videolan.org/vlc/), and a copy of this repository for the relay: `git clone`,
-or "Download ZIP" under the Code button.
-
-[Node.js](https://nodejs.org/) is needed to build the extension for Vivaldi, Edge and Chrome,
-and to run the relay on Linux and macOS: 22.13 or a later 22, 24, or 26 and later.
+[VLC](https://www.videolan.org/vlc/), and the
+[latest release](https://github.com/Ding-sl/streamlink-launcher/releases/latest) of this
+project: download `streamlink-launcher-<version>.zip` from its assets, then extract it.
 
 Other players do not work, and the `player-args` of your Streamlink configuration are
 ignored.
 
 ### 1. The extension
-
-#### Vivaldi, Edge and Chrome
-
-```bash
-npm install
-npm run build
-```
-
-Open `vivaldi://extensions`, `edge://extensions` or `chrome://extensions`, turn on
-developer mode, then load the `dist` folder as an unpacked extension.
 
 #### Firefox
 
@@ -53,9 +41,16 @@ Install
 from Firefox Add-ons. It is in the extensions menu of the toolbar, where you can pin it. It does
 not work in private windows.
 
+#### Vivaldi, Edge and Chrome
+
+Open `vivaldi://extensions`, `edge://extensions` or `chrome://extensions`, turn on
+developer mode, then load the `extension` folder of the release as an unpacked extension.
+Keep that folder: the browser runs the extension from it.
+
 ### 2. The relay
 
-An extension cannot start a program, so a small script does it.
+An extension cannot start a program, so a small script does it. Run its installer from the
+folder of the release.
 
 On Windows, with nothing else to install:
 
@@ -63,9 +58,10 @@ On Windows, with nothing else to install:
 powershell -ExecutionPolicy Bypass -File .\relay\install.ps1
 ```
 
-Add `-Relay Node` to use the Node version instead, which does not work in Firefox.
+Add `-Relay Node` to use the Node version instead, which needs [Node.js](https://nodejs.org/)
+and does not work in Firefox.
 
-On Linux and macOS (**untested**,
+On Linux and macOS, with [Node.js](https://nodejs.org/) (**untested**,
 [reports welcome](https://github.com/Ding-sl/streamlink-launcher/issues/new/choose)):
 
 ```bash
@@ -74,6 +70,27 @@ node relay/install-unix.mjs
 
 If Streamlink is not a plain command, pass it whole, for example
 `node relay/install-unix.mjs flatpak run <application>`.
+
+### Updating
+
+Firefox updates the extension by itself. In the other browsers, download the new release,
+remove the old extension, then load the `extension` folder of the new one.
+
+In every browser, run the relay installer of the new release again.
+
+### Building from source
+
+Instead of the release, you can build the extension, with [Node.js](https://nodejs.org/)
+22.13 or a later 22, 24, or 26 and later:
+
+```bash
+git clone https://github.com/Ding-sl/streamlink-launcher
+cd streamlink-launcher
+npm install
+npm run build
+```
+
+The extension is then in the `dist` folder, and the relay in `relay`.
 
 ## Uninstallation
 

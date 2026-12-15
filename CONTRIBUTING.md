@@ -22,8 +22,8 @@ the template that fits. Two exceptions:
 ## Setting up
 
 You need Git 2.29 or later, as the repository uses SHA-256, the programs listed in the
-[README](README.md#installation),
-and a fork of the repository.
+[README](README.md#installation), Node.js as for
+[building from source](README.md#building-from-source), and a fork of the repository.
 
 ```bash
 git clone https://github.com/<you>/streamlink-launcher
@@ -82,6 +82,25 @@ To try a change in the browser:
 - Checks run on Windows, Linux and macOS. They are advisory, but please explain a failure.
 
 Pull requests are squashed into a single commit when they are merged.
+
+## Releasing
+
+For maintainers, see [ADR 0010](docs/adr/0010-github-releases.md):
+
+1. A pull request raises `version` in `package.json`.
+2. Once it is merged, tag the merged commit and push the tag:
+
+   ```bash
+   git switch main
+   git pull
+   git tag v<version>
+   git push origin v<version>
+   ```
+
+3. The Release workflow runs the checks, builds the archive and publishes the release. When the
+   tag does not match `package.json` or a check fails, it stops and publishes nothing.
+
+The Firefox version is submitted to Mozilla separately.
 
 ## License
 

@@ -1,10 +1,12 @@
 # Advisory: the result shows on the pull request without blocking it (docs/adr/0007).
+# The release workflow calls it too, and stops when it fails (docs/adr/0010).
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
