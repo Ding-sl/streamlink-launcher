@@ -1,0 +1,59 @@
+# Publishes a release when a tag vX.Y.Z is pushed (docs/adr/0010).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the tag against package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version of package.json"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Make the archive
+        run: |
+          folder="streamlink-launcher-$VERSION"
+          mkdir "$folder"
+          cp -r dist "$folder/extension"
+          cp -r relay LICENSE "$folder/"
+          zip -r "$folder.zip" "$folder"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" "streamlink-launcher-$VERSION.zip"
+          --verify-tag --generate-notes --notes-file .github/release-notes.md

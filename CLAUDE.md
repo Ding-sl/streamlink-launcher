@@ -11,6 +11,8 @@ a native messaging relay.
 - `npx vitest run src`: fast tests only, without the relays.
 - `relay/install.ps1`: installs a **copy** of the relay in `%LOCALAPPDATA%\streamlink-launcher`.
   Run it again after changing a relay.
+- Pushing a tag `vX.Y.Z` publishes a GitHub release at once, if it matches `package.json` and the
+  checks pass (see ADR 0010). Only the user pushes tags.
 
 ## Layout
 
