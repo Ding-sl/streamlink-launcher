@@ -25,8 +25,11 @@ Anything else is a matter of
 ## Installation
 
 You need [Streamlink](https://streamlink.github.io/install.html),
-[VLC](https://www.videolan.org/vlc/), and [Node.js](https://nodejs.org/) to build the
-extension: 22.13 or a later 22, 24, or 26 and later.
+[VLC](https://www.videolan.org/vlc/), and a copy of this repository for the relay: `git clone`,
+or "Download ZIP" under the Code button.
+
+[Node.js](https://nodejs.org/) is needed to build the extension for Vivaldi, Edge and Chrome,
+and to run the relay on Linux and macOS: 22.13 or a later 22, 24, or 26 and later.
 
 Other players do not work, and the `player-args` of your Streamlink configuration are
 ignored.
@@ -45,17 +48,10 @@ developer mode, then load the `dist` folder as an unpacked extension.
 
 #### Firefox
 
-```bash
-npm install
-npm run build:firefox
-```
-
-Open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on", then the file
-`dist-firefox/manifest.json`. The extension, named "Twitch to VLC with Streamlink", is in the
-extensions menu of the toolbar, where you can pin it.
-
-Firefox forgets it when it closes: this will last until the extension is in the catalogue of
-Mozilla. It does not work in private windows.
+Install
+[Twitch to VLC with Streamlink](https://addons.mozilla.org/firefox/addon/twitch-to-vlc-with-streamlink/)
+from Firefox Add-ons. It is in the extensions menu of the toolbar, where you can pin it. It does
+not work in private windows.
 
 ### 2. The relay
 

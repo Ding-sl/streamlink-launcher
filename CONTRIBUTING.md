@@ -37,8 +37,10 @@ Streamlink, and those of the PowerShell relay only run on Windows.
 
 To try a change in the browser:
 
-1. Run `npm run build`, or `npm run build:firefox` for Firefox, then reload the extension on
-   the extensions page, or on `about:debugging` for Firefox.
+1. Run `npm run build`, then reload the extension on the extensions page. For Firefox, run
+   `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`, choose "Load
+   Temporary Add-on", then the file `dist-firefox/manifest.json`: Firefox forgets it when it
+   closes.
 2. After a change in `relay/`, run its installer again: it works on a copy.
 
 ## Finding your way
