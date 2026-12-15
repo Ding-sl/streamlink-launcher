@@ -58,6 +58,8 @@ On Windows, with nothing else to install:
 powershell -ExecutionPolicy Bypass -File .\relay\install.ps1
 ```
 
+Type it as is: Windows refuses to run `.\install.ps1` directly from a downloaded archive.
+
 Add `-Relay Node` to use the Node version instead, which needs [Node.js](https://nodejs.org/)
 and does not work in Firefox.
 
